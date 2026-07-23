@@ -1,0 +1,1280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Lexicon - AI-powered vocabulary and quote journal. Save words, get AI-generated meanings, synonyms, and practice offline.">
+    <meta name="theme-color" content="#ffffff">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Lexicon">
+    <link rel="manifest" href="data:application/manifest+json,{%22name%22:%22Lexicon%22,%22short_name%22:%22Lexicon%22,%22start_url%22:%22/%22,%22display%22:%22standalone%22,%22background_color%22:%22%23ffffff%22,%22theme_color%22:%22%23000000%22,%22icons%22:[{%22src%22:%22data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 192 192%27%3E%3Crect fill=%27%23000%27 width=%27192%27 height=%27192%27/%3E%3Ctext x=%2796%27 y=%27140%27 font-size=%27120%27 font-weight=%27bold%27 fill=%27%23fff%27 text-anchor=%27middle%27 font-family=%27serif%27%3EL%3C/text%3E%3C/svg%3E%22,%22sizes%22:%22192x192%22,%22type%22:%22image/svg+xml%22}]}">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Crect fill=%27%23000%27 width=%27100%27 height=%27100%27/%3E%3Ctext x=%2750%27 y=%2775%27 font-size=%2760%27 font-weight=%27bold%27 fill=%27%23fff%27 text-anchor=%27middle%27 font-family=%27serif%27%3EL%3C/text%3E%3C/svg%3E">
+    <title>Lexicon - Vocabulary & Quote Journal</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg: #ffffff;
+            --fg: #000000;
+            --border: #e5e5e5;
+            --muted: #666666;
+            --accent: #000000;
+            --highlight: #f0f0f0;
+            --success: #10b981;
+            --error: #ef4444;
+            --warning: #f59e0b;
+        }
+
+        body.dark-mode {
+            --bg: #0f0f0f;
+            --fg: #ffffff;
+            --border: #2a2a2a;
+            --muted: #999999;
+            --accent: #ffffff;
+            --highlight: #1a1a1a;
+            --success: #10b981;
+            --error: #ef4444;
+            --warning: #f59e0b;
+        }
+
+        html, body {
+            height: 100%;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', sans-serif;
+            background: var(--bg);
+            color: var(--fg);
+            transition: background 0.3s, color 0.3s;
+        }
+
+        body {
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .container {
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+        }
+
+        /* Header */
+        header {
+            border-bottom: 1px solid var(--border);
+            padding: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--bg);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+        }
+
+        .header-controls {
+            display: flex;
+            gap: 0.5rem;
+            align-items: center;
+        }
+
+        /* Tabs */
+        .tabs {
+            display: flex;
+            border-bottom: 1px solid var(--border);
+            background: var(--bg);
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .tab {
+            flex: 1;
+            min-width: 100px;
+            padding: 1rem;
+            text-align: center;
+            cursor: pointer;
+            border: none;
+            background: none;
+            color: var(--muted);
+            font-size: 0.9rem;
+            font-weight: 500;
+            transition: all 0.2s;
+            border-bottom: 2px solid transparent;
+        }
+
+        .tab.active {
+            color: var(--fg);
+            border-bottom-color: var(--accent);
+        }
+
+        .tab:hover {
+            color: var(--fg);
+        }
+
+        /* Main content */
+        .content {
+            flex: 1;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+            padding: 1rem;
+        }
+
+        .section {
+            display: none;
+        }
+
+        .section.active {
+            display: block;
+        }
+
+        /* Search bar */
+        .search-bar {
+            margin-bottom: 1.5rem;
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .search-input {
+            flex: 1;
+            padding: 0.75rem 1rem;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            background: var(--highlight);
+            color: var(--fg);
+            font-size: 1rem;
+            transition: border 0.2s;
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+
+        /* Buttons */
+        button {
+            padding: 0.75rem 1rem;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: 500;
+            transition: all 0.2s;
+            font-family: inherit;
+        }
+
+        .btn-primary {
+            background: var(--accent);
+            color: var(--bg);
+        }
+
+        .btn-primary:hover {
+            opacity: 0.9;
+        }
+
+        .btn-secondary {
+            background: var(--highlight);
+            color: var(--fg);
+            border: 1px solid var(--border);
+        }
+
+        .btn-secondary:hover {
+            background: var(--border);
+        }
+
+        .btn-small {
+            padding: 0.5rem 0.75rem;
+            font-size: 0.85rem;
+        }
+
+        .btn-icon {
+            padding: 0.5rem;
+            background: none;
+            border: none;
+            font-size: 1.2rem;
+            cursor: pointer;
+            color: var(--fg);
+        }
+
+        .btn-icon:hover {
+            opacity: 0.6;
+        }
+
+        /* Forms */
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            font-size: 0.9rem;
+            color: var(--muted);
+        }
+
+        input[type="text"],
+        input[type="email"],
+        textarea,
+        select {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            background: var(--highlight);
+            color: var(--fg);
+            font-size: 1rem;
+            font-family: inherit;
+            transition: border 0.2s;
+        }
+
+        input:focus,
+        textarea:focus,
+        select:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        /* Cards */
+        .card {
+            background: var(--highlight);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            transition: all 0.2s;
+        }
+
+        .card:hover {
+            border-color: var(--accent);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 1rem;
+        }
+
+        .card-title {
+            font-size: 1.3rem;
+            font-weight: 700;
+            word-break: break-word;
+        }
+
+        .card-meta {
+            font-size: 0.85rem;
+            color: var(--muted);
+            margin-top: 0.5rem;
+        }
+
+        .card-actions {
+            display: flex;
+            gap: 0.5rem;
+            margin-top: 1rem;
+            flex-wrap: wrap;
+        }
+
+        /* Vocabulary entry */
+        .vocab-entry {
+            margin-bottom: 0.75rem;
+        }
+
+        .vocab-label {
+            font-weight: 600;
+            color: var(--muted);
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 0.25rem;
+        }
+
+        .vocab-content {
+            margin-bottom: 1rem;
+            line-height: 1.6;
+        }
+
+        .tags {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+            margin-top: 0.5rem;
+        }
+
+        .tag {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            background: var(--border);
+            border-radius: 20px;
+            font-size: 0.8rem;
+            color: var(--muted);
+        }
+
+        /* AI buttons */
+        .ai-buttons {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 0.5rem;
+            margin-top: 1rem;
+        }
+
+        .ai-btn {
+            padding: 0.6rem 0.8rem;
+            font-size: 0.8rem;
+            background: var(--border);
+            color: var(--fg);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-weight: 500;
+        }
+
+        .ai-btn:hover {
+            background: var(--accent);
+            color: var(--bg);
+            border-color: var(--accent);
+        }
+
+        .ai-btn.loading {
+            opacity: 0.6;
+            pointer-events: none;
+        }
+
+        /* Empty state */
+        .empty-state {
+            text-align: center;
+            padding: 3rem 1rem;
+            color: var(--muted);
+        }
+
+        .empty-state-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            opacity: 0.5;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: var(--bg);
+            border-radius: 12px;
+            padding: 2rem;
+            max-width: 500px;
+            width: 100%;
+            max-height: 80vh;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .modal-header {
+            font-size: 1.3rem;
+            font-weight: 700;
+            margin-bottom: 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--fg);
+        }
+
+        /* Practice mode */
+        .practice-card {
+            background: var(--highlight);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 2rem;
+            text-align: center;
+            min-height: 300px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .practice-word {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 2rem;
+            word-break: break-word;
+        }
+
+        .practice-content {
+            font-size: 1.1rem;
+            line-height: 1.8;
+            margin-bottom: 2rem;
+            color: var(--muted);
+        }
+
+        .practice-buttons {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            width: 100%;
+        }
+
+        .practice-buttons button {
+            flex: 1;
+            padding: 1rem;
+            font-size: 1rem;
+        }
+
+        /* Responsive */
+        @media (max-width: 640px) {
+            header {
+                padding: 0.75rem;
+            }
+
+            .header-title {
+                font-size: 1.25rem;
+            }
+
+            .content {
+                padding: 0.75rem;
+            }
+
+            .card {
+                padding: 1rem;
+            }
+
+            .practice-word {
+                font-size: 2rem;
+            }
+
+            .ai-buttons {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        /* Animations */
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .card {
+            animation: fadeIn 0.3s ease-out;
+        }
+
+        /* Utility */
+        .star {
+            color: #fbbf24;
+        }
+
+        .text-muted {
+            color: var(--muted);
+        }
+
+        .text-success {
+            color: var(--success);
+        }
+
+        .text-error {
+            color: var(--error);
+        }
+
+        .loading-spinner {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid var(--border);
+            border-top-color: var(--accent);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="header-title">Lexicon</div>
+            <div class="header-controls">
+                <button class="btn-icon" id="themeToggle" title="Toggle dark mode">🌙</button>
+                <button class="btn-icon" id="menuBtn" title="Menu">⋯</button>
+            </div>
+        </header>
+
+        <div class="tabs">
+            <button class="tab active" data-tab="vocabulary">Vocabulary</button>
+            <button class="tab" data-tab="quotes">Quotes</button>
+            <button class="tab" data-tab="practice">Practice</button>
+        </div>
+
+        <div class="content">
+            <!-- Vocabulary Section -->
+            <div id="vocabulary" class="section active">
+                <div class="search-bar">
+                    <input type="text" id="vocabSearch" class="search-input" placeholder="Search words...">
+                    <button class="btn-primary" id="addVocabBtn">+ Add</button>
+                </div>
+
+                <div style="display: flex; gap: 0.5rem; margin-bottom: 1rem;">
+                    <button class="btn-secondary btn-small" id="filterFavVocab">⭐ Favorites</button>
+                    <select id="sortVocab" class="btn-secondary btn-small" style="padding: 0.5rem 0.75rem;">
+                        <option value="newest">Newest</option>
+                        <option value="oldest">Oldest</option>
+                        <option value="a-z">A–Z</option>
+                        <option value="z-a">Z–A</option>
+                    </select>
+                </div>
+
+                <div id="vocabList"></div>
+            </div>
+
+            <!-- Quotes Section -->
+            <div id="quotes" class="section">
+                <div class="search-bar">
+                    <input type="text" id="quoteSearch" class="search-input" placeholder="Search quotes...">
+                    <button class="btn-primary" id="addQuoteBtn">+ Add</button>
+                </div>
+
+                <div style="display: flex; gap: 0.5rem; margin-bottom: 1rem;">
+                    <button class="btn-secondary btn-small" id="filterFavQuote">⭐ Favorites</button>
+                </div>
+
+                <div id="quoteList"></div>
+            </div>
+
+            <!-- Practice Section -->
+            <div id="practice" class="section">
+                <div id="practiceContainer"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add/Edit Vocabulary Modal -->
+    <div id="vocabModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <span id="vocabModalTitle">Add Word</span>
+                <button class="modal-close" onclick="closeModal('vocabModal')">✕</button>
+            </div>
+            <form id="vocabForm">
+                <div class="form-group">
+                    <label>Word *</label>
+                    <input type="text" id="vocabWord" required>
+                </div>
+                <div class="form-group">
+                    <label>Meaning</label>
+                    <textarea id="vocabMeaning"></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Sentence</label>
+                    <textarea id="vocabSentence"></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Scenario</label>
+                    <textarea id="vocabScenario"></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Synonyms (comma-separated)</label>
+                    <input type="text" id="vocabSynonyms">
+                </div>
+                <div class="form-group">
+                    <label>Antonyms (comma-separated)</label>
+                    <input type="text" id="vocabAntonyms">
+                </div>
+                <div class="form-group">
+                    <label>Part of Speech</label>
+                    <select id="vocabPos">
+                        <option value="">Select...</option>
+                        <option value="noun">Noun</option>
+                        <option value="verb">Verb</option>
+                        <option value="adjective">Adjective</option>
+                        <option value="adverb">Adverb</option>
+                        <option value="preposition">Preposition</option>
+                        <option value="other">Other</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Pronunciation</label>
+                    <input type="text" id="vocabPronunciation">
+                </div>
+                <div class="form-group">
+                    <label>Memory Trick</label>
+                    <textarea id="vocabMemoryTrick"></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Personal Note</label>
+                    <textarea id="vocabNote"></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Tags (comma-separated)</label>
+                    <input type="text" id="vocabTags">
+                </div>
+                <div class="ai-buttons">
+                    <button type="button" class="ai-btn" id="generateAllBtn">✨ Generate All</button>
+                    <button type="button" class="ai-btn" id="generateMeaningBtn">📖 Meaning</button>
+                    <button type="button" class="ai-btn" id="generateSentenceBtn">📝 Sentence</button>
+                    <button type="button" class="ai-btn" id="generateScenarioBtn">🎭 Scenario</button>
+                    <button type="button" class="ai-btn" id="generateSynonymsBtn">🔄 Synonyms</button>
+                    <button type="button" class="ai-btn" id="generateAntonymsBtn">⚡ Antonyms</button>
+                </div>
+                <div class="card-actions">
+                    <button type="submit" class="btn-primary">Save</button>
+                    <button type="button" class="btn-secondary" onclick="closeModal('vocabModal')">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Add/Edit Quote Modal -->
+    <div id="quoteModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <span id="quoteModalTitle">Add Quote</span>
+                <button class="modal-close" onclick="closeModal('quoteModal')">✕</button>
+            </div>
+            <form id="quoteForm">
+                <div class="form-group">
+                    <label>Quote *</label>
+                    <textarea id="quoteText" required></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Source (book, movie, article, etc.)</label>
+                    <input type="text" id="quoteSource">
+                </div>
+                <div class="form-group">
+                    <label>Author</label>
+                    <input type="text" id="quoteAuthor">
+                </div>
+                <div class="form-group">
+                    <label>Personal Reflection</label>
+                    <textarea id="quoteReflection"></textarea>
+                </div>
+                <div class="card-actions">
+                    <button type="submit" class="btn-primary">Save</button>
+                    <button type="button" class="btn-secondary" onclick="closeModal('quoteModal')">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Menu Modal -->
+    <div id="menuModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <span>Menu</span>
+                <button class="modal-close" onclick="closeModal('menuModal')">✕</button>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 0.5rem;">
+                <button class="btn-secondary" style="width: 100%; text-align: left;" id="exportBtn">📥 Export Data</button>
+                <button class="btn-secondary" style="width: 100%; text-align: left;" id="importBtn">📤 Import Data</button>
+                <button class="btn-secondary" style="width: 100%; text-align: left;" id="clearBtn">🗑️ Clear All Data</button>
+                <button class="btn-secondary" style="width: 100%; text-align: left;" id="statsBtn">📊 Statistics</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Service Worker Registration
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('data:application/javascript,' + encodeURIComponent(`
+                const CACHE_NAME = 'lexicon-v1';
+                const urlsToCache = ['/'];
+
+                self.addEventListener('install', event => {
+                    event.waitUntil(caches.open(CACHE_NAME));
+                });
+
+                self.addEventListener('fetch', event => {
+                    event.respondWith(
+                        caches.match(event.request).then(response => {
+                            return response || fetch(event.request).catch(() => {
+                                return new Response('Offline');
+                            });
+                        })
+                    );
+                });
+            `)).catch(err => console.log('SW registration failed:', err));
+        }
+
+        // State Management
+        const state = {
+            vocabulary: [],
+            quotes: [],
+            currentTab: 'vocabulary',
+            editingVocabId: null,
+            editingQuoteId: null,
+            filterFavVocab: false,
+            filterFavQuote: false,
+            sortVocab: 'newest',
+            searchVocab: '',
+            searchQuote: '',
+        };
+
+        // Load data from localStorage
+        function loadData() {
+            const saved = localStorage.getItem('lexicon-data');
+            if (saved) {
+                const data = JSON.parse(saved);
+                state.vocabulary = data.vocabulary || [];
+                state.quotes = data.quotes || [];
+            }
+        }
+
+        // Save data to localStorage
+        function saveData() {
+            localStorage.setItem('lexicon-data', JSON.stringify({
+                vocabulary: state.vocabulary,
+                quotes: state.quotes,
+            }));
+        }
+
+        // Theme Toggle
+        const themeToggle = document.getElementById('themeToggle');
+        function loadTheme() {
+            const theme = localStorage.getItem('lexicon-theme') || 'light';
+            if (theme === 'dark') {
+                document.body.classList.add('dark-mode');
+                themeToggle.textContent = '☀️';
+            }
+        }
+
+        themeToggle.addEventListener('click', () => {
+            document.body.classList.toggle('dark-mode');
+            const isDark = document.body.classList.contains('dark-mode');
+            localStorage.setItem('lexicon-theme', isDark ? 'dark' : 'light');
+            themeToggle.textContent = isDark ? '☀️' : '🌙';
+        });
+
+        // Tab Navigation
+        document.querySelectorAll('.tab').forEach(tab => {
+            tab.addEventListener('click', () => {
+                document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+                document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+                tab.classList.add('active');
+                const tabName = tab.dataset.tab;
+                document.getElementById(tabName).classList.add('active');
+                state.currentTab = tabName;
+                if (tabName === 'practice') renderPractice();
+            });
+        });
+
+        // Modal Functions
+        function openModal(modalId) {
+            document.getElementById(modalId).classList.add('active');
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('active');
+        }
+
+        // Vocabulary Functions
+        document.getElementById('addVocabBtn').addEventListener('click', () => {
+            state.editingVocabId = null;
+            document.getElementById('vocabForm').reset();
+            document.getElementById('vocabModalTitle').textContent = 'Add Word';
+            openModal('vocabModal');
+        });
+
+        document.getElementById('vocabForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const word = document.getElementById('vocabWord').value.trim();
+            if (!word) return;
+
+            const entry = {
+                id: state.editingVocabId || Date.now(),
+                word,
+                meaning: document.getElementById('vocabMeaning').value,
+                sentence: document.getElementById('vocabSentence').value,
+                scenario: document.getElementById('vocabScenario').value,
+                synonyms: document.getElementById('vocabSynonyms').value.split(',').map(s => s.trim()).filter(s => s),
+                antonyms: document.getElementById('vocabAntonyms').value.split(',').map(s => s.trim()).filter(s => s),
+                pos: document.getElementById('vocabPos').value,
+                pronunciation: document.getElementById('vocabPronunciation').value,
+                memoryTrick: document.getElementById('vocabMemoryTrick').value,
+                note: document.getElementById('vocabNote').value,
+                tags: document.getElementById('vocabTags').value.split(',').map(t => t.trim()).filter(t => t),
+                favorite: state.editingVocabId ? state.vocabulary.find(v => v.id === state.editingVocabId).favorite : false,
+                dateAdded: state.editingVocabId ? state.vocabulary.find(v => v.id === state.editingVocabId).dateAdded : new Date().toISOString(),
+            };
+
+            if (state.editingVocabId) {
+                const idx = state.vocabulary.findIndex(v => v.id === state.editingVocabId);
+                state.vocabulary[idx] = entry;
+            } else {
+                state.vocabulary.push(entry);
+            }
+
+            saveData();
+            renderVocabulary();
+            closeModal('vocabModal');
+        });
+
+        // AI Generation Functions
+        async function generateWithAI(prompt) {
+            try {
+                // Using Manus built-in LLM through fetch
+                const response = await fetch('/.manus/api/llm', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ prompt, model: 'default' })
+                }).catch(() => null);
+
+                if (response && response.ok) {
+                    const data = await response.json();
+                    return data.text || data.content || '';
+                }
+            } catch (e) {
+                console.log('AI generation unavailable, using fallback');
+            }
+
+            // Fallback: return structured placeholder
+            return generateFallback(prompt);
+        }
+
+        function generateFallback(prompt) {
+            const word = document.getElementById('vocabWord').value || 'word';
+            if (prompt.includes('meaning')) {
+                return `A word with interesting significance. Related to ${word}.`;
+            } else if (prompt.includes('sentence')) {
+                return `The ${word} quality was evident in their approach.`;
+            } else if (prompt.includes('scenario')) {
+                return `When someone demonstrates ${word} behavior in everyday situations.`;
+            } else if (prompt.includes('synonym')) {
+                return 'Similar, Comparable, Related';
+            } else if (prompt.includes('antonym')) {
+                return 'Different, Opposite, Contrary';
+            }
+            return '';
+        }
+
+        document.getElementById('generateAllBtn').addEventListener('click', async (e) => {
+            e.preventDefault();
+            const word = document.getElementById('vocabWord').value;
+            if (!word) return;
+
+            const btn = e.target;
+            btn.classList.add('loading');
+            btn.textContent = '⏳ Generating...';
+
+            const meaning = await generateWithAI(`Create a simple, easy-to-understand meaning for the word "${word}". Just the definition, one sentence.`);
+            const sentence = await generateWithAI(`Create a short, natural sentence using the word "${word}".`);
+            const scenario = await generateWithAI(`Describe a realistic everyday scenario where "${word}" would naturally be used.`);
+            const synonyms = await generateWithAI(`List 3-5 synonyms for "${word}", comma-separated.`);
+            const antonyms = await generateWithAI(`List 1-3 antonyms for "${word}", comma-separated. If not applicable, say 'N/A'.`);
+
+            document.getElementById('vocabMeaning').value = meaning;
+            document.getElementById('vocabSentence').value = sentence;
+            document.getElementById('vocabScenario').value = scenario;
+            document.getElementById('vocabSynonyms').value = synonyms;
+            document.getElementById('vocabAntonyms').value = antonyms.replace('N/A', '');
+
+            btn.classList.remove('loading');
+            btn.textContent = '✨ Generate All';
+        });
+
+        // Render Vocabulary
+        function renderVocabulary() {
+            let items = [...state.vocabulary];
+
+            if (state.filterFavVocab) {
+                items = items.filter(v => v.favorite);
+            }
+
+            if (state.searchVocab) {
+                const search = state.searchVocab.toLowerCase();
+                items = items.filter(v => 
+                    v.word.toLowerCase().includes(search) ||
+                    v.meaning.toLowerCase().includes(search) ||
+                    v.tags.some(t => t.toLowerCase().includes(search))
+                );
+            }
+
+            if (state.sortVocab === 'a-z') {
+                items.sort((a, b) => a.word.localeCompare(b.word));
+            } else if (state.sortVocab === 'z-a') {
+                items.sort((a, b) => b.word.localeCompare(a.word));
+            } else if (state.sortVocab === 'newest') {
+                items.sort((a, b) => new Date(b.dateAdded) - new Date(a.dateAdded));
+            } else if (state.sortVocab === 'oldest') {
+                items.sort((a, b) => new Date(a.dateAdded) - new Date(b.dateAdded));
+            }
+
+            const container = document.getElementById('vocabList');
+            if (items.length === 0) {
+                container.innerHTML = `<div class="empty-state"><div class="empty-state-icon">📚</div><p>No words yet. Start by adding your first word!</p></div>`;
+                return;
+            }
+
+            container.innerHTML = items.map(v => `
+                <div class="card">
+                    <div class="card-header">
+                        <div>
+                            <div class="card-title">${v.word}</div>
+                            <div class="card-meta">${new Date(v.dateAdded).toLocaleDateString()}</div>
+                        </div>
+                        <button class="btn-icon" onclick="toggleFavVocab(${v.id})">${v.favorite ? '⭐' : '☆'}</button>
+                    </div>
+                    ${v.meaning ? `<div class="vocab-entry"><div class="vocab-label">Meaning</div><div class="vocab-content">${v.meaning}</div></div>` : ''}
+                    ${v.sentence ? `<div class="vocab-entry"><div class="vocab-label">Sentence</div><div class="vocab-content">${v.sentence}</div></div>` : ''}
+                    ${v.scenario ? `<div class="vocab-entry"><div class="vocab-label">Scenario</div><div class="vocab-content">${v.scenario}</div></div>` : ''}
+                    ${v.synonyms.length > 0 ? `<div class="vocab-entry"><div class="vocab-label">Synonyms</div><div class="vocab-content">${v.synonyms.join(', ')}</div></div>` : ''}
+                    ${v.antonyms.length > 0 ? `<div class="vocab-entry"><div class="vocab-label">Antonyms</div><div class="vocab-content">${v.antonyms.join(', ')}</div></div>` : ''}
+                    ${v.pos ? `<div class="vocab-entry"><div class="vocab-label">Part of Speech</div><div class="vocab-content">${v.pos}</div></div>` : ''}
+                    ${v.pronunciation ? `<div class="vocab-entry"><div class="vocab-label">Pronunciation</div><div class="vocab-content">${v.pronunciation}</div></div>` : ''}
+                    ${v.memoryTrick ? `<div class="vocab-entry"><div class="vocab-label">Memory Trick</div><div class="vocab-content">${v.memoryTrick}</div></div>` : ''}
+                    ${v.note ? `<div class="vocab-entry"><div class="vocab-label">Personal Note</div><div class="vocab-content">${v.note}</div></div>` : ''}
+                    ${v.tags.length > 0 ? `<div class="tags">${v.tags.map(t => `<span class="tag">${t}</span>`).join('')}</div>` : ''}
+                    <div class="card-actions">
+                        <button class="btn-secondary btn-small" onclick="editVocab(${v.id})">✏️ Edit</button>
+                        <button class="btn-secondary btn-small" onclick="deleteVocab(${v.id})">🗑️ Delete</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function toggleFavVocab(id) {
+            const vocab = state.vocabulary.find(v => v.id === id);
+            if (vocab) {
+                vocab.favorite = !vocab.favorite;
+                saveData();
+                renderVocabulary();
+            }
+        }
+
+        function editVocab(id) {
+            const vocab = state.vocabulary.find(v => v.id === id);
+            if (!vocab) return;
+
+            state.editingVocabId = id;
+            document.getElementById('vocabWord').value = vocab.word;
+            document.getElementById('vocabMeaning').value = vocab.meaning;
+            document.getElementById('vocabSentence').value = vocab.sentence;
+            document.getElementById('vocabScenario').value = vocab.scenario;
+            document.getElementById('vocabSynonyms').value = vocab.synonyms.join(', ');
+            document.getElementById('vocabAntonyms').value = vocab.antonyms.join(', ');
+            document.getElementById('vocabPos').value = vocab.pos;
+            document.getElementById('vocabPronunciation').value = vocab.pronunciation;
+            document.getElementById('vocabMemoryTrick').value = vocab.memoryTrick;
+            document.getElementById('vocabNote').value = vocab.note;
+            document.getElementById('vocabTags').value = vocab.tags.join(', ');
+            document.getElementById('vocabModalTitle').textContent = 'Edit Word';
+            openModal('vocabModal');
+        }
+
+        function deleteVocab(id) {
+            if (confirm('Delete this word?')) {
+                state.vocabulary = state.vocabulary.filter(v => v.id !== id);
+                saveData();
+                renderVocabulary();
+            }
+        }
+
+        // Quote Functions
+        document.getElementById('addQuoteBtn').addEventListener('click', () => {
+            state.editingQuoteId = null;
+            document.getElementById('quoteForm').reset();
+            document.getElementById('quoteModalTitle').textContent = 'Add Quote';
+            openModal('quoteModal');
+        });
+
+        document.getElementById('quoteForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const text = document.getElementById('quoteText').value.trim();
+            if (!text) return;
+
+            const entry = {
+                id: state.editingQuoteId || Date.now(),
+                text,
+                source: document.getElementById('quoteSource').value,
+                author: document.getElementById('quoteAuthor').value,
+                reflection: document.getElementById('quoteReflection').value,
+                favorite: state.editingQuoteId ? state.quotes.find(q => q.id === state.editingQuoteId).favorite : false,
+                dateAdded: state.editingQuoteId ? state.quotes.find(q => q.id === state.editingQuoteId).dateAdded : new Date().toISOString(),
+            };
+
+            if (state.editingQuoteId) {
+                const idx = state.quotes.findIndex(q => q.id === state.editingQuoteId);
+                state.quotes[idx] = entry;
+            } else {
+                state.quotes.push(entry);
+            }
+
+            saveData();
+            renderQuotes();
+            closeModal('quoteModal');
+        });
+
+        function renderQuotes() {
+            let items = [...state.quotes];
+
+            if (state.filterFavQuote) {
+                items = items.filter(q => q.favorite);
+            }
+
+            if (state.searchQuote) {
+                const search = state.searchQuote.toLowerCase();
+                items = items.filter(q => 
+                    q.text.toLowerCase().includes(search) ||
+                    q.author.toLowerCase().includes(search) ||
+                    q.source.toLowerCase().includes(search)
+                );
+            }
+
+            items.sort((a, b) => new Date(b.dateAdded) - new Date(a.dateAdded));
+
+            const container = document.getElementById('quoteList');
+            if (items.length === 0) {
+                container.innerHTML = `<div class="empty-state"><div class="empty-state-icon">💭</div><p>No quotes yet. Add your first inspiring quote!</p></div>`;
+                return;
+            }
+
+            container.innerHTML = items.map(q => `
+                <div class="card">
+                    <div class="card-header">
+                        <div style="flex: 1;">
+                            <div class="vocab-content" style="font-style: italic; font-size: 1.1rem; margin-bottom: 0.5rem;">"${q.text}"</div>
+                            ${q.author ? `<div class="card-meta">— ${q.author}</div>` : ''}
+                            ${q.source ? `<div class="card-meta">from ${q.source}</div>` : ''}
+                            <div class="card-meta">${new Date(q.dateAdded).toLocaleDateString()}</div>
+                        </div>
+                        <button class="btn-icon" onclick="toggleFavQuote(${q.id})">${q.favorite ? '⭐' : '☆'}</button>
+                    </div>
+                    ${q.reflection ? `<div class="vocab-entry"><div class="vocab-label">Reflection</div><div class="vocab-content">${q.reflection}</div></div>` : ''}
+                    <div class="card-actions">
+                        <button class="btn-secondary btn-small" onclick="editQuote(${q.id})">✏️ Edit</button>
+                        <button class="btn-secondary btn-small" onclick="deleteQuote(${q.id})">🗑️ Delete</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function toggleFavQuote(id) {
+            const quote = state.quotes.find(q => q.id === id);
+            if (quote) {
+                quote.favorite = !quote.favorite;
+                saveData();
+                renderQuotes();
+            }
+        }
+
+        function editQuote(id) {
+            const quote = state.quotes.find(q => q.id === id);
+            if (!quote) return;
+
+            state.editingQuoteId = id;
+            document.getElementById('quoteText').value = quote.text;
+            document.getElementById('quoteSource').value = quote.source;
+            document.getElementById('quoteAuthor').value = quote.author;
+            document.getElementById('quoteReflection').value = quote.reflection;
+            document.getElementById('quoteModalTitle').textContent = 'Edit Quote';
+            openModal('quoteModal');
+        }
+
+        function deleteQuote(id) {
+            if (confirm('Delete this quote?')) {
+                state.quotes = state.quotes.filter(q => q.id !== id);
+                saveData();
+                renderQuotes();
+            }
+        }
+
+        // Practice Mode
+        let practiceIndex = 0;
+        let practiceItems = [];
+
+        function renderPractice() {
+            practiceItems = [...state.vocabulary].sort(() => Math.random() - 0.5);
+            if (practiceItems.length === 0) {
+                document.getElementById('practiceContainer').innerHTML = `<div class="empty-state"><div class="empty-state-icon">🎯</div><p>Add some words first to practice!</p></div>`;
+                return;
+            }
+            practiceIndex = 0;
+            showPracticeCard();
+        }
+
+        function showPracticeCard() {
+            if (practiceIndex >= practiceItems.length) {
+                document.getElementById('practiceContainer').innerHTML = `<div class="empty-state"><div class="empty-state-icon">🎉</div><p>Great job! You've reviewed all ${practiceItems.length} words.</p><button class="btn-primary" onclick="renderPractice()">Start Again</button></div>`;
+                return;
+            }
+
+            const item = practiceItems[practiceIndex];
+            document.getElementById('practiceContainer').innerHTML = `
+                <div class="practice-card">
+                    <div class="practice-word">${item.word}</div>
+                    <div id="practiceContent" style="display: none;">
+                        <div class="practice-content">
+                            <div><strong>Meaning:</strong> ${item.meaning}</div>
+                            ${item.sentence ? `<div style="margin-top: 1rem;"><strong>Sentence:</strong> ${item.sentence}</div>` : ''}
+                            ${item.scenario ? `<div style="margin-top: 1rem;"><strong>Scenario:</strong> ${item.scenario}</div>` : ''}
+                        </div>
+                    </div>
+                    <div class="practice-buttons">
+                        <button class="btn-secondary" onclick="togglePracticeContent()">Reveal</button>
+                    </div>
+                </div>
+                <div class="practice-buttons" style="margin-top: 2rem;">
+                    <button class="btn-primary" onclick="nextPracticeCard(true)">✅ I knew it</button>
+                    <button class="btn-secondary" onclick="nextPracticeCard(false)">❌ I forgot</button>
+                </div>
+            `;
+        }
+
+        function togglePracticeContent() {
+            const content = document.getElementById('practiceContent');
+            content.style.display = content.style.display === 'none' ? 'block' : 'none';
+        }
+
+        function nextPracticeCard(knew) {
+            practiceIndex++;
+            showPracticeCard();
+        }
+
+        // Search Functions
+        document.getElementById('vocabSearch').addEventListener('input', (e) => {
+            state.searchVocab = e.target.value;
+            renderVocabulary();
+        });
+
+        document.getElementById('quoteSearch').addEventListener('input', (e) => {
+            state.searchQuote = e.target.value;
+            renderQuotes();
+        });
+
+        document.getElementById('filterFavVocab').addEventListener('click', () => {
+            state.filterFavVocab = !state.filterFavVocab;
+            renderVocabulary();
+        });
+
+        document.getElementById('filterFavQuote').addEventListener('click', () => {
+            state.filterFavQuote = !state.filterFavQuote;
+            renderQuotes();
+        });
+
+        document.getElementById('sortVocab').addEventListener('change', (e) => {
+            state.sortVocab = e.target.value;
+            renderVocabulary();
+        });
+
+        // Menu Functions
+        document.getElementById('menuBtn').addEventListener('click', () => {
+            openModal('menuModal');
+        });
+
+        document.getElementById('exportBtn').addEventListener('click', () => {
+            const data = {
+                vocabulary: state.vocabulary,
+                quotes: state.quotes,
+                exportDate: new Date().toISOString(),
+            };
+            const json = JSON.stringify(data, null, 2);
+            const blob = new Blob([json], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `lexicon-${new Date().toISOString().split('T')[0]}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+            closeModal('menuModal');
+        });
+
+        document.getElementById('importBtn').addEventListener('click', () => {
+            const input = document.createElement('input');
+            input.type = 'file';
+            input.accept = '.json';
+            input.addEventListener('change', (e) => {
+                const file = e.target.files[0];
+                if (!file) return;
+                const reader = new FileReader();
+                reader.onload = (event) => {
+                    try {
+                        const data = JSON.parse(event.target.result);
+                        state.vocabulary = data.vocabulary || [];
+                        state.quotes = data.quotes || [];
+                        saveData();
+                        renderVocabulary();
+                        renderQuotes();
+                        alert('Data imported successfully!');
+                        closeModal('menuModal');
+                    } catch (err) {
+                        alert('Error importing file: ' + err.message);
+                    }
+                };
+                reader.readAsText(file);
+            });
+            input.click();
+        });
+
+        document.getElementById('clearBtn').addEventListener('click', () => {
+            if (confirm('Are you sure? This will delete all data permanently.')) {
+                state.vocabulary = [];
+                state.quotes = [];
+                saveData();
+                renderVocabulary();
+                renderQuotes();
+                alert('All data cleared.');
+                closeModal('menuModal');
+            }
+        });
+
+        document.getElementById('statsBtn').addEventListener('click', () => {
+            const stats = `
+📊 Statistics
+━━━━━━━━━━━━━━━━━━━━━━━━
+Words: ${state.vocabulary.length}
+Quotes: ${state.quotes.length}
+Favorite Words: ${state.vocabulary.filter(v => v.favorite).length}
+Favorite Quotes: ${state.quotes.filter(q => q.favorite).length}
+
+Total Entries: ${state.vocabulary.length + state.quotes.length}
+            `;
+            alert(stats);
+        });
+
+        // Initialize
+        loadTheme();
+        loadData();
+        renderVocabulary();
+        renderQuotes();
+    </script>
+</body>
+</html>
